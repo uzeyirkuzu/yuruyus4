@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Yürüyüş Profili</title>
+<style>
+  :root{
+    --bg:#f4f6f5; --kart:#fff; --yazi:#17201d; --soluk:#5f6b67; --cizgi:#e2e7e5;
+    --ana:#0f766e; --ana2:#115e59; --hata:#b91c1c;
+    --s0:#9ca3af; --s1:#60a5fa; --s2:#10b981; --s3:#f59e0b; --s4:#ef4444;
+  }
+  *{box-sizing:border-box;min-width:0}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--yazi);
+       padding:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom))}
+  header{background:var(--ana);color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
+  header h1{font-size:18px;margin:0;font-weight:650}
+  .rozet{font-size:12px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.18);white-space:nowrap}
+  .rozet.bagli{background:#d1fae5;color:#065f46}
+  main{max-width:720px;margin:0 auto;padding:12px}
+  .kart{background:var(--kart);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+  .kart h2{font-size:13px;margin:0;color:var(--soluk);font-weight:650;text-transform:uppercase;letter-spacing:.04em}
+  .kart-bas{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  .ek{font-size:12px;color:var(--soluk);font-variant-numeric:tabular-nums}
+  .izgara{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .olcu{background:var(--bg);border-radius:10px;padding:9px 10px}
+  .olcu b{display:block;font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .olcu span{font-size:12px;color:var(--soluk)}
+  @media(max-width:420px){.izgara{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .sinif{display:inline-block;padding:4px 10px;border-radius:99px;color:#fff;font-weight:600;font-size:13px}
+  button,select{font:inherit}
+  button{border:0;border-radius:10px;padding:12px 14px;font-weight:600;cursor:pointer;min-height:44px}
+  .btn{background:var(--ana);color:#fff}
+  .btn:active{background:var(--ana2)}
+  .btn2{background:var(--bg);color:var(--yazi)}
+  .btn-kirmizi{background:#fee2e2;color:var(--hata)}
+  .satir{display:flex;gap:8px;flex-wrap:wrap}
+  .satir>button{flex:1}
+  button:disabled{opacity:.45}
+  button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #14b8a6;outline-offset:2px}
+  canvas{width:100%;display:block}
+  #ivmeGrafik{height:230px}
+  #spektrum,#detaySpektrum{height:200px}
+  #detayGrafik{height:170px}
+  .bilgi{font-size:13px;color:var(--soluk);margin:8px 0 0}
+  .uyari{background:#fef3c7;color:#78350f;border-radius:10px;padding:10px;font-size:14px;margin-bottom:12px;display:none}
+  label{display:block;font-size:13px;color:var(--soluk);margin:8px 0 4px}
+  input,select{width:100%;padding:10px;border:1px solid var(--cizgi);border-radius:10px;background:#fff;font-size:16px;color:var(--yazi)}
+  .kontroller{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px}
+  .cip{min-height:36px;padding:6px 12px;border-radius:99px;background:var(--bg);color:var(--soluk);border:2px solid transparent;font-size:14px}
+  .cip.aktif{background:#fff;color:var(--yazi);border-color:currentColor}
+  .cip i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+  .kucuk-sec{width:auto;padding:6px 8px;font-size:14px;min-height:36px}
+  .f0{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .f0 .deger{font-size:44px;font-weight:750;line-height:1;font-variant-numeric:tabular-nums}
+  .f0 .birim{font-size:18px;color:var(--soluk);font-weight:600}
+  .f0-alt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+  .ayar-izgara{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .ayar-izgara label{margin-top:0}
+  @media(max-width:480px){.ayar-izgara{grid-template-columns:repeat(2,minmax(0,1fr))}.f0-alt{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .oturum{border-top:1px solid var(--cizgi);padding:10px 0;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .oturum:first-child{border-top:0}
+  .oturum small{color:var(--soluk)}
+  .dagilim{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--bg);margin:8px 0}
+  .lejant{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--soluk)}
+  .lejant i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+  nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--cizgi);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+  nav button{flex:1;background:none;border-radius:0;padding:10px 4px;color:var(--soluk);font-size:13px}
+  nav button.aktif{color:var(--ana)}
+  nav svg{display:block;margin:0 auto 3px;width:22px;height:22px}
+  .sayfa{display:none}.sayfa.aktif{display:block}
+  .bos{color:var(--soluk);text-align:center;padding:20px 0;font-size:14px}
+  .ozet-izgara{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .geri{background:none;color:var(--ana);padding:0 0 10px;min-height:0}
+</style>
+</head>
+<body>
+<header>
+  <h1>Yürüyüş Profili</h1>
+  <span id="durumRozet" class="rozet">Bağlı değil</span>
+</header>
+
+<main>
+  <div id="uyari" class="uyari" role="status"></div>
+
+  <!-- CANLI -->
+  <section id="sayfa-canli" class="sayfa aktif">
+    <div class="kart">
+      <div class="satir">
+        <button id="btnBaglan" class="btn">micro:bit'e bağlan</button>
+        <button id="btnDemo" class="btn2">Demo</button>
+      </div>
+      <p class="bilgi" id="cihazAdi">micro:bit'i açın, sonra "Bağlan"a dokunun.</p>
+    </div>
+
+    <div class="kart">
+      <div class="kart-bas">
+        <h2>İvme — anlık</h2>
+        <span class="ek" id="fsYazi">– Hz</span>
+      </div>
+      <div class="izgara">
+        <div class="olcu"><b id="vX" style="color:#dc2626">–</b><span>X (g)</span></div>
+        <div class="olcu"><b id="vY" style="color:#059669">–</b><span>Y (g)</span></div>
+        <div class="olcu"><b id="vZ" style="color:#2563eb">–</b><span>Z (g)</span></div>
+        <div class="olcu"><b id="vM">–</b><span>|a| (g)</span></div>
+      </div>
+      <canvas id="ivmeGrafik" style="margin-top:10px"></canvas>
+      <div class="kontroller" id="eksenler"></div>
+      <div class="kontroller">
+        <select id="sureSec" class="kucuk-sec" aria-label="Gösterilen süre">
+          <option value="5">Son 5 sn</option><option value="10">Son 10 sn</option><option value="20">Son 20 sn</option>
+        </select>
+        <button id="btnDondur" class="cip">Dondur</button>
+      </div>
+    </div>
+
+    <div class="kart">
+      <div class="kart-bas">
+        <h2>Fourier — temel frekans</h2>
+        <span class="ek" id="fftDurum"></span>
+      </div>
+      <div class="f0"><span class="deger" id="f0Deger">–</span><span class="birim">Hz</span><span class="sinif" id="f0Not" style="background:var(--s0)">Veri bekleniyor</span></div>
+      <div class="f0-alt">
+        <div class="olcu"><b id="f0Periyot">–</b><span>periyot T = 1/f₀ (s)</span></div>
+        <div class="olcu"><b id="f0Dk">–</b><span>f₀ × 60 (/dk)</span></div>
+        <div class="olcu"><b id="f0Genlik">–</b><span>tepe genliği (mg)</span></div>
+      </div>
+      <canvas id="spektrum"></canvas>
+      <div class="ayar-izgara" style="margin-top:10px">
+        <div><label for="sinyalSec">Sinyal</label>
+          <select id="sinyalSec"><option value="m">|a| büyüklük</option><option value="x">X</option><option value="y">Y</option><option value="z">Z</option></select></div>
+        <div><label for="pencereSec">FFT penceresi</label>
+          <select id="pencereSec"><option value="256">256 örnek</option><option value="512">512 örnek</option><option value="1024">1024 örnek</option><option value="2048">2048 örnek</option></select></div>
+        <div><label for="fMin">Arama alt (Hz)</label><input id="fMin" type="number" step="0.1" min="0.1" inputmode="decimal"></div>
+        <div><label for="fMax">Arama üst (Hz)</label><input id="fMax" type="number" step="0.1" min="0.2" inputmode="decimal"></div>
+      </div>
+      <p class="bilgi">Ortalama ve doğrusal eğilim çıkarılır, Hann penceresi uygulanır, sıfır dolgulu FFT alınır; tepe parabolik interpolasyonla bulunur. |a| ve dikey eksende f₀ adım frekansıdır; yanal eksende çoğunlukla çift adım (f₀/2) baskındır.</p>
+    </div>
+
+    <div class="kart">
+      <div class="kart-bas">
+        <h2>Kayıt</h2>
+        <span class="sinif" id="canliSinif" style="background:var(--s0)">Durağan</span>
+      </div>
+      <div class="izgara">
+        <div class="olcu"><b id="canliAdim">0</b><span>adım</span></div>
+        <div class="olcu"><b id="canliKadans">–</b><span>kadans /dk</span></div>
+        <div class="olcu"><b id="canliSure">0:00</b><span>süre</span></div>
+        <div class="olcu"><b id="canliOrnek">0</b><span>ham örnek</span></div>
+      </div>
+      <div class="satir" style="margin-top:12px">
+        <button id="btnBasla" class="btn" disabled>Kaydı başlat</button>
+        <button id="btnDur" class="btn2" disabled>Durdur</button>
+      </div>
+      <div class="satir" id="gonderSatir" style="margin-top:8px;display:none">
+        <button id="btnGonder" class="btn">Son kaydı gönder</button>
+      </div>
+      <p class="bilgi" id="gonderBilgi" style="display:none"></p>
+      <p class="bilgi">Durdur'a basınca kayıt tarih-saatli iki CSV dosyası olarak (profil + ham ivme) paylaşım menüsüyle gönderilir: WhatsApp, e-posta, Drive… Menü açılmazsa "Son kaydı gönder"e dokunun.</p>
+    </div>
+  </section>
+
+  <!-- OTURUMLAR -->
+  <section id="sayfa-oturumlar" class="sayfa">
+    <div class="kart" id="oturumListeKart">
+      <div class="kart-bas"><h2>Kayıtlı oturumlar</h2></div>
+      <div id="oturumListe"></div>
+    </div>
+    <div id="detay" style="display:none"></div>
+  </section>
+
+  <!-- PROFİL / AYARLAR -->
+  <section id="sayfa-ayarlar" class="sayfa">
+    <div class="kart">
+      <div class="kart-bas"><h2>Kişi bilgileri</h2></div>
+      <label for="kAd">Ad / katılımcı kodu</label>
+      <input id="kAd" placeholder="ör. K01">
+      <label for="kBoy">Boy (cm) — mesafe tahmini için</label>
+      <input id="kBoy" type="number" inputmode="numeric" placeholder="170">
+      <label for="kKilo">Kilo (kg) — kalori tahmini için</label>
+      <input id="kKilo" type="number" inputmode="numeric" placeholder="70">
+      <p class="bilgi">Adım uzunluğu ≈ boy × 0,415 olarak tahmin edilir.</p>
+    </div>
+    <div class="kart">
+      <div class="kart-bas"><h2>micro:bit belleği</h2></div>
+      <p class="bilgi" style="margin-top:0">micro:bit'teki profil kayıtları USB ile bağlayınca MICROBIT sürücüsündeki <b>MY_DATA.HTM</b> dosyasında görünür.</p>
+      <div class="satir" style="margin-top:10px">
+        <button id="btnSil" class="btn-kirmizi" disabled>micro:bit belleğini sil</button>
+      </div>
+    </div>
+    <div class="kart">
+      <div class="kart-bas"><h2>Telefondaki veriler</h2></div>
+      <div class="satir">
+        <button id="btnTumCsv" class="btn2">Tüm profilleri CSV indir</button>
+        <button id="btnTumSil" class="btn-kirmizi">Tümünü sil</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button data-sayfa="canli" class="aktif">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Canlı</button>
+  <button data-sayfa="oturumlar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Oturumlar</button>
+  <button data-sayfa="ayarlar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Profil</button>
+</nav>
+
+<script>
+"use strict";
+// ================= Sabitler =================
+const UART_SERVIS  = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+const IVME_SERVIS  = "e95d0753-251d-470a-a062-fa1922dfa9a8";
+const IVME_VERI    = "e95dca4b-251d-470a-a062-fa1922dfa9a8";
+const IVME_PERIYOT = "e95dfb24-251d-470a-a062-fa1922dfa9a8";
+const PERIYOT_MS = 20;   // 50 Hz
+const SINIFLAR = [
+  {ad:"Durağan", hex:"#9ca3af"}, {ad:"Yavaş", hex:"#60a5fa"}, {ad:"Normal", hex:"#10b981"},
+  {ad:"Hızlı", hex:"#f59e0b"}, {ad:"Koşu", hex:"#ef4444"},
+];
+const EKSEN = {x:{ad:"X", renk:"#dc2626"}, y:{ad:"Y", renk:"#059669"}, z:{ad:"Z", renk:"#2563eb"}, m:{ad:"|a|", renk:"#17201d"}};
+const DEPO_OTURUM = "yuruyus_oturumlar_v1", DEPO_KISI = "yuruyus_kisi_v1", DEPO_AYAR = "yuruyus_ayar_v2";
+const $ = id => document.getElementById(id);
+
+// ================= Durum =================
+let cihaz = null, gelenKar = null, gidenKar = null, ivmeKar = null, tampon = "";
+let yazmaKuyrugu = Promise.resolve();
+let kayitta = false, aktifOturum = null, kayitBas = 0, sureZamanlayici = null;
+let ham = null;                         // kayıt sırasında ham örnekler
+let demoZamanlayici = null;
+let hafifMod = false;   // micro:bit yalnızca ham ivme gönderiyor (V1 hafif); adımlar telefonda hesaplanır
+let yeniVeri = false;
+
+// Halka tampon: son 60 sn (50 Hz)
+const KAP = 3000;
+const B = {x:new Float32Array(KAP), y:new Float32Array(KAP), z:new Float32Array(KAP), m:new Float32Array(KAP), t:new Float64Array(KAP), n:0};
+
+const ayar = Object.assign({goster:{x:true, y:true, z:true, m:true}, sureS:5, sinyal:"m", pencere:512, fMin:0.5, fMax:4, dondur:false},
+  (() => { try { return JSON.parse(localStorage.getItem(DEPO_AYAR)) || {}; } catch(e) { return {}; } })());
+ayar.dondur = false;
+function ayarYaz(){ try{ localStorage.setItem(DEPO_AYAR, JSON.stringify(ayar)); }catch(e){} }
+
+// ================= Depolama =================
+function oturumlariOku(){ try{ return JSON.parse(localStorage.getItem(DEPO_OTURUM)) || []; }catch(e){ return []; } }
+function oturumlariYaz(l){ try{ localStorage.setItem(DEPO_OTURUM, JSON.stringify(l)); }catch(e){ uyar("Kayıt yapılamadı: telefon belleği dolu olabilir."); } }
+function oturumKaydet(o){
+  const l = oturumlariOku();
+  const i = l.findIndex(x => x.id === o.id);
+  if (i >= 0) l[i] = o; else l.unshift(o);
+  oturumlariYaz(l);
+}
+function kisiOku(){ try{ return JSON.parse(localStorage.getItem(DEPO_KISI)) || {}; }catch(e){ return {}; } }
+function kisiYaz(){ try{ localStorage.setItem(DEPO_KISI, JSON.stringify({ad:$("kAd").value.trim(), boy:+$("kBoy").value||0, kilo:+$("kKilo").value||0})); }catch(e){} }
+function adimUzunlugu(kisi){ return ((kisi && kisi.boy) || 170) * 0.415 / 100; }
+
+// Ham ivme IndexedDB'de (localStorage'a sığmaz)
+let dbSoz = null;
+function db(){
+  if (!dbSoz) dbSoz = new Promise((ok, hata) => {
+    const r = indexedDB.open("yuruyus_ham", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("ham");
+    r.onsuccess = () => ok(r.result); r.onerror = () => hata(r.error);
+  });
+  return dbSoz;
+}
+async function hamIslem(mod, fn){
+  const d = await db();
+  return new Promise((ok, hata) => {
+    const tx = d.transaction("ham", mod); const s = tx.objectStore("ham");
+    const r = fn(s); let sonuc;
+    if (r) r.onsuccess = () => { sonuc = r.result; };
+    tx.oncomplete = () => ok(sonuc); tx.onerror = () => hata(tx.error);
+  });
+}
+const hamKaydet = (id, v) => hamIslem("readwrite", s => s.put(v, id));
+const hamOku = id => hamIslem("readonly", s => s.get(id));
+const hamSil = id => hamIslem("readwrite", s => s.delete(id));
+const hamTumSil = () => hamIslem("readwrite", s => s.clear());
+
+// ================= Yardımcılar =================
+function uyar(m, sure){
+  const u = $("uyari"); u.textContent = m; u.style.display = "block";
+  clearTimeout(uyar.z); if (sure) uyar.z = setTimeout(() => { u.style.display = "none"; }, sure);
+}
+function sureYaz(s){ s = Math.max(0, Math.round(s)); const d = Math.floor(s/60), sn = s%60; return d + ":" + String(sn).padStart(2,"0"); }
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function tuval(cv){
+  const dpr = window.devicePixelRatio || 1;
+  const W = cv.clientWidth || 300, H = cv.clientHeight || 200;
+  if (cv.width !== Math.round(W*dpr) || cv.height !== Math.round(H*dpr)) { cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); }
+  const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+  c.font = "11px system-ui, sans-serif"; c.lineJoin = "round";
+  return {c, W, H};
+}
+function guzelAdim(aralik, hedef){
+  const kaba = aralik / hedef, us = Math.pow(10, Math.floor(Math.log10(kaba))), n = kaba / us;
+  return (n < 1.5 ? 1 : n < 3 ? 2 : n < 7 ? 5 : 10) * us;
+}
+function indir(icerik, ad, tur){
+  const blob = new Blob(["﻿" + icerik], {type: tur || "text/csv;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = ad;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+}
+function dosyaAdi(s){ return s.replace(/[^A-Za-z0-9ğüşöçıİĞÜŞÖÇ._-]+/g, "_"); }
+// Telefonun yerel saatiyle "2026-12-14 15:30:05" (ms=true ise ".120" eklenir)
+function tarihSaat(ms, milis){
+  const d = new Date(ms), p = n => String(n).padStart(2, "0");
+  let s = d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
+  if (milis) s += "." + String(d.getMilliseconds()).padStart(3, "0");
+  return s;
+}
+function dosyaKoku(o){
+  return dosyaAdi("yuruyus_" + (o.kisi && o.kisi.ad ? o.kisi.ad + "_" : "") + tarihSaat(Date.parse(o.baslangic)).replace(" ", "_").replace(/:/g, "-"));
+}
+function dosyaIndir(f){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(f); a.download = f.name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+}
+
+// ================= Ham örnekler =================
+function ornekEkle(x, y, z, t){
+  const m = Math.sqrt(x*x + y*y + z*z);
+  const i = B.n % KAP;
+  B.x[i] = x; B.y[i] = y; B.z[i] = z; B.m[i] = m; B.t[i] = t; B.n++;
+  if (kayitta && ham){
+    ham.x.push(x); ham.y.push(y); ham.z.push(z);
+    if (!ham.n){ ham.t0 = t; ham.duvar0 = Date.now(); }
+    ham.t1 = t; ham.n++;
+  }
+  if (hafifMod) yerelOrnek(m);
+  yeniVeri = true;
+}
+function son(dizi, k){
+  k = Math.min(k, B.n, KAP);
+  const out = new Float64Array(k), bas = B.n - k;
+  for (let j = 0; j < k; j++) out[j] = dizi[(bas + j) % KAP];
+  return out;
+}
+// Örnekleme hızı: telefonun alış zamanlarından (son ~10 sn ortalaması)
+function fsTahmin(){
+  const k = Math.min(B.n, 500, KAP);
+  if (k < 25) return 1000 / PERIYOT_MS;
+  const t = son(B.t, k), d = (t[k-1] - t[0]) / 1000;
+  return d > 0 ? (k - 1) / d : 1000 / PERIYOT_MS;
+}
+
+// ================= FFT =================
+function fft(re, im){
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++){
+    let bit = n >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i < j){ let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
+  }
+  for (let len = 2; len <= n; len <<= 1){
+    const aci = -2 * Math.PI / len, wr = Math.cos(aci), wi = Math.sin(aci), yarim = len >> 1;
+    for (let i = 0; i < n; i += len){
+      let cr = 1, ci = 0;
+      for (let k = 0; k < yarim; k++){
+        const a = i + k, b = a + yarim;
+        const tr = re[b]*cr - im[b]*ci, ti = re[b]*ci + im[b]*cr;
+        re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti;
+        const yeni = cr*wr - ci*wi; ci = cr*wi + ci*wr; cr = yeni;
+      }
+    }
+  }
+}
+// Spektrum + temel frekans (fMin–fMax bandında en yüksek tepe)
+function spektrum(sig, fs, fMin, fMax){
+  const n = sig.length;
+  let sx = 0, sy = 0, sxx = 0, sxy = 0;
+  for (let i = 0; i < n; i++){ sx += i; sy += sig[i]; sxx += i*i; sxy += i*sig[i]; }
+  const egim = (n*sxy - sx*sy) / (n*sxx - sx*sx || 1), kesim = (sy - egim*sx) / n;
+  let N = 4096; while (N < 2*n) N *= 2;
+  const re = new Float64Array(N), im = new Float64Array(N);
+  let wTop = 0, kare = 0;
+  for (let i = 0; i < n; i++){
+    const d = sig[i] - (kesim + egim*i);
+    kare += d*d;
+    const w = 0.5 - 0.5*Math.cos(2*Math.PI*i/(n-1));
+    re[i] = d*w; wTop += w;
+  }
+  fft(re, im);
+  const M = N/2 + 1, gen = new Float64Array(M);
+  for (let k = 0; k < M; k++) gen[k] = 2 * Math.hypot(re[k], im[k]) / wTop;
+  const df = fs / N;
+  const k1 = Math.max(1, Math.ceil(fMin/df)), k2 = Math.min(M - 2, Math.floor(fMax/df));
+  let kp = k1, top = 0, say = 0;
+  for (let k = k1; k <= k2; k++){ if (gen[k] > gen[kp]) kp = k; top += gen[k]; say++; }
+  let f0 = kp*df, a0 = gen[kp];
+  if (kp > 0 && kp < M - 1){
+    const a = gen[kp-1], b = gen[kp], c = gen[kp+1], pay = a - 2*b + c;
+    if (pay !== 0){ const p = 0.5*(a - c)/pay; f0 = (kp + p)*df; a0 = b - 0.25*(a - c)*p; }
+  }
+  return {gen, df, f0, a0, std: Math.sqrt(kare/n), belirginlik: say ? a0/(top/say) : 0, n, N, fs, cozunurluk: fs/n};
+}
+
+// ================= Grafikler =================
+function zamanCiz(){
+  const {c, W, H} = tuval($("ivmeGrafik"));
+  const fs = fsTahmin();
+  const k = Math.min(B.n, KAP, Math.round(ayar.sureS * fs));
+  const sol = 38, sag = 6, ust = 8, alt = 20, gW = W - sol - sag, gH = H - ust - alt;
+  c.fillStyle = "#5f6b67";
+  if (k < 2){ c.fillText("Veri bekleniyor — micro:bit'e bağlanın ya da Demo'yu açın", sol, ust + gH/2); return; }
+  const seriler = ["x","y","z","m"].filter(s => ayar.goster[s]);
+  if (!seriler.length){ c.fillText("Gösterilecek eksen seçin", sol, ust + gH/2); return; }
+  const veri = {}; let mn = Infinity, mx = -Infinity;
+  for (const s of seriler){ const v = son(B[s], k); veri[s] = v; for (const d of v){ if (d < mn) mn = d; if (d > mx) mx = d; } }
+  if (mx - mn < 200){ const o = (mx + mn)/2; mn = o - 100; mx = o + 100; }
+  const pay = (mx - mn)*0.08; mn -= pay; mx += pay;
+  const y = v => ust + gH - (v - mn)/(mx - mn)*gH;
+  const adim = guzelAdim(mx - mn, 4);
+  c.strokeStyle = "#e2e7e5"; c.lineWidth = 1;
+  for (let v = Math.ceil(mn/adim)*adim; v <= mx; v += adim){
+    const yy = Math.round(y(v)) + .5;
+    c.beginPath(); c.moveTo(sol, yy); c.lineTo(W - sag, yy); c.stroke();
+    c.fillText((v/1000).toFixed(adim < 100 ? 2 : 1), 2, yy + 4);
+  }
+  const sTop = (k - 1)/fs, sAdim = sTop > 12 ? 5 : sTop > 6 ? 2 : 1;
+  for (let s = 0; s <= sTop + 1e-6; s += sAdim){
+    const xx = sol + gW - s/sTop*gW;
+    const et = s ? "−" + s + " s" : "şimdi";
+    const gen = c.measureText(et).width;
+    c.fillText(et, Math.min(W - sag - gen, Math.max(sol, xx - gen/2)), H - 5);
+  }
+  for (const s of seriler){
+    const v = veri[s];
+    c.strokeStyle = EKSEN[s].renk; c.lineWidth = s === "m" ? 2 : 1.4; c.beginPath();
+    for (let j = 0; j < v.length; j++){ const xx = sol + j/(v.length - 1)*gW; j ? c.lineTo(xx, y(v[j])) : c.moveTo(xx, y(v[j])); }
+    c.stroke();
+  }
+}
+function spektrumCiz(cv, s, fMin, fMax){
+  const {c, W, H} = tuval(cv);
+  const sol = 38, sag = 6, ust = 14, alt = 20, gW = W - sol - sag, gH = H - ust - alt;
+  c.fillStyle = "#5f6b67";
+  if (!s){ c.fillText("Spektrum için veri toplanıyor…", sol, ust + gH/2); return; }
+  const fUst = Math.min(s.fs/2, Math.max(6, fMax*1.6));
+  const kUst = Math.min(s.gen.length - 1, Math.floor(fUst/s.df));
+  const kAlt = Math.max(1, Math.floor(0.2/s.df));
+  let mx = 1; for (let k = kAlt; k <= kUst; k++) if (s.gen[k] > mx) mx = s.gen[k];
+  mx *= 1.12;
+  const x = f => sol + f/fUst*gW, y = a => ust + gH - a/mx*gH;
+  c.fillStyle = "rgba(15,118,110,.07)"; c.fillRect(x(fMin), ust, x(Math.min(fMax, fUst)) - x(fMin), gH);
+  c.strokeStyle = "#e2e7e5"; c.lineWidth = 1; c.fillStyle = "#5f6b67";
+  const aAdim = guzelAdim(mx, 4);
+  for (let a = 0; a <= mx; a += aAdim){ const yy = Math.round(y(a)) + .5; c.beginPath(); c.moveTo(sol, yy); c.lineTo(W - sag, yy); c.stroke(); c.fillText(Math.round(a), 2, yy + 4); }
+  const fAdim = fUst > 12 ? 2 : 1;
+  for (let f = 0; f <= fUst + 1e-6; f += fAdim){ const et = f + (f === 0 ? " Hz" : ""); c.fillText(et, Math.min(W - sag - c.measureText(et).width, x(f) - (f ? c.measureText(et).width/2 : 0)), H - 5); }
+  // harmonikler
+  if (s.f0 > 0){
+    c.setLineDash([3, 4]); c.strokeStyle = "#94a3b8";
+    for (let h = 2; h * s.f0 <= fUst; h++){ c.beginPath(); c.moveTo(x(h*s.f0), ust); c.lineTo(x(h*s.f0), ust + gH); c.stroke(); }
+    c.setLineDash([]);
+  }
+  c.strokeStyle = "#0f766e"; c.lineWidth = 1.8; c.beginPath();
+  for (let k = 0; k <= kUst; k++){ const xx = x(k*s.df), yy = y(s.gen[k]); k ? c.lineTo(xx, yy) : c.moveTo(xx, yy); }
+  c.stroke();
+  if (s.f0 > 0){
+    const xx = x(s.f0), yy = y(s.a0);
+    c.fillStyle = "#dc2626"; c.beginPath(); c.arc(xx, yy, 4, 0, 7); c.fill();
+    const et = "f₀ " + s.f0.toFixed(2) + " Hz", gen = c.measureText(et).width;
+    c.fillStyle = "#17201d"; c.fillText(et, Math.min(W - sag - gen, Math.max(sol, xx + 6)), Math.max(11, yy - 6));
+  }
+}
+function kadansCiz(cv, pencereler){
+  const {c, W, H} = tuval(cv);
+  const sol = 30, alt = 18, ust = 8, sag = 6, gW = W - sol - sag, gH = H - alt - ust;
+  const maxK = Math.max(160, ...pencereler.map(w => w.kadans));
+  c.fillStyle = "#5f6b67"; c.strokeStyle = "#e2e7e5"; c.lineWidth = 1;
+  for (let k = 0; k <= maxK; k += 40){ const yy = ust + gH - k/maxK*gH; c.beginPath(); c.moveTo(sol, yy); c.lineTo(W - sag, yy); c.stroke(); c.fillText(k, 2, yy + 4); }
+  if (!pencereler.length){ c.fillText("Profil penceresi yok", sol + 10, ust + gH/2); return; }
+  const maxT = Math.max(30, pencereler.at(-1).t);
+  c.fillText("0:00", sol, H - 4); const sEt = sureYaz(maxT); c.fillText(sEt, W - sag - c.measureText(sEt).width, H - 4);
+  const x = w => sol + w.t/maxT*gW, y = w => ust + gH - w.kadans/maxK*gH;
+  pencereler.forEach((w, i) => { const x0 = i ? x(pencereler[i-1]) : sol; c.fillStyle = SINIFLAR[w.sinif].hex + "33"; c.fillRect(x0, ust, Math.max(1, x(w) - x0), gH); });
+  c.strokeStyle = "#0f766e"; c.lineWidth = 2; c.beginPath();
+  pencereler.forEach((w, i) => i ? c.lineTo(x(w), y(w)) : c.moveTo(x(w), y(w))); c.stroke();
+}
+
+// ================= Canlı güncelleme =================
+let sonSpektrum = null;
+function fftGuncelle(){
+  if (ayar.dondur) return;
+  const fs = fsTahmin();
+  $("fsYazi").textContent = B.n ? "örnekleme " + fs.toFixed(1) + " Hz" : "– Hz";
+  const k = Math.min(ayar.pencere, B.n, KAP);
+  if (k < 64){ sonSpektrum = null; f0Goster(null); $("fftDurum").textContent = B.n ? "veri toplanıyor…" : ""; spektrumCiz($("spektrum"), null); return; }
+  const s = spektrum(son(B[ayar.sinyal], k), fs, ayar.fMin, ayar.fMax);
+  sonSpektrum = s;
+  $("fftDurum").textContent = (k < ayar.pencere ? "pencere dolu %" + Math.round(k/ayar.pencere*100) + " · " : "") +
+    (k/fs).toFixed(1) + " sn · Δf " + s.cozunurluk.toFixed(2) + " Hz";
+  f0Goster(s);
+  spektrumCiz($("spektrum"), s, ayar.fMin, ayar.fMax);
+}
+function f0Goster(s){
+  const not = $("f0Not");
+  if (!s){ ["f0Deger","f0Periyot","f0Dk","f0Genlik"].forEach(i => $(i).textContent = "–"); not.textContent = "Veri bekleniyor"; not.style.background = "var(--s0)"; return; }
+  if (s.std < 25){
+    ["f0Deger","f0Periyot","f0Dk"].forEach(i => $(i).textContent = "–"); $("f0Genlik").textContent = Math.round(s.a0);
+    not.textContent = "Hareket yok"; not.style.background = "var(--s0)"; return;
+  }
+  $("f0Deger").textContent = s.f0.toFixed(2);
+  $("f0Periyot").textContent = (1/s.f0).toFixed(2);
+  $("f0Dk").textContent = Math.round(s.f0*60);
+  $("f0Genlik").textContent = Math.round(s.a0);
+  const net = s.belirginlik >= 4;
+  not.textContent = net ? "Belirgin tepe" : "Zayıf tepe";
+  not.style.background = net ? "var(--s2)" : "var(--s3)";
+}
+function degerleriGoster(){
+  if (!B.n) return;
+  const i = (B.n - 1) % KAP;
+  $("vX").textContent = (B.x[i]/1000).toFixed(2); $("vY").textContent = (B.y[i]/1000).toFixed(2);
+  $("vZ").textContent = (B.z[i]/1000).toFixed(2); $("vM").textContent = (B.m[i]/1000).toFixed(2);
+  if (kayitta && ham) $("canliOrnek").textContent = ham.n;
+}
+let sonCizim = 0;
+function dongu(zaman){
+  if (yeniVeri && !ayar.dondur && zaman - sonCizim > 40 && $("sayfa-canli").classList.contains("aktif")){
+    yeniVeri = false; sonCizim = zaman;
+    zamanCiz(); degerleriGoster();
+  }
+  requestAnimationFrame(dongu);
+}
+
+// ================= Arayüz durumu =================
+function durumGuncelle(){
+  const r = $("durumRozet"), demo = !!demoZamanlayici, cihazBagli = !!gidenKar || (hafifMod && !!ivmeKar), b = cihazBagli || demo;
+  r.textContent = demo ? (kayitta ? "Demo • kayıtta" : "Demo") : b ? (kayitta ? "Bağlı • kayıtta" : "Bağlı") : "Bağlı değil";
+  r.className = "rozet" + (b ? " bagli" : "");
+  $("btnBaglan").textContent = cihazBagli ? "Bağlantıyı kes" : "micro:bit'e bağlan";
+  $("btnDemo").textContent = demo ? "Demoyu durdur" : "Demo";
+  $("btnBasla").disabled = !b || kayitta;
+  $("btnDur").disabled = !b || !kayitta;
+  $("btnSil").disabled = !gidenKar;
+}
+function kontrolleriKur(){
+  $("eksenler").innerHTML = Object.entries(EKSEN).map(([k, e]) =>
+    `<button class="cip${ayar.goster[k] ? " aktif" : ""}" data-eksen="${k}" aria-pressed="${!!ayar.goster[k]}"><i style="background:${e.renk}"></i>${e.ad}</button>`).join("");
+  $("eksenler").querySelectorAll("[data-eksen]").forEach(b => b.onclick = () => {
+    const k = b.dataset.eksen; ayar.goster[k] = !ayar.goster[k];
+    b.classList.toggle("aktif", ayar.goster[k]); b.setAttribute("aria-pressed", ayar.goster[k]);
+    ayarYaz(); zamanCiz();
+  });
+  $("sureSec").value = String(ayar.sureS);
+  $("sinyalSec").value = ayar.sinyal;
+  $("pencereSec").value = String(ayar.pencere);
+  $("fMin").value = ayar.fMin; $("fMax").value = ayar.fMax;
+  pencereEtiketleri();
+  $("sureSec").onchange = e => { ayar.sureS = +e.target.value; ayarYaz(); zamanCiz(); };
+  $("sinyalSec").onchange = e => { ayar.sinyal = e.target.value; ayarYaz(); fftGuncelle(); };
+  $("pencereSec").onchange = e => { ayar.pencere = +e.target.value; ayarYaz(); fftGuncelle(); };
+  const band = () => {
+    let a = parseFloat($("fMin").value), b = parseFloat($("fMax").value);
+    if (!(a > 0)) a = 0.5; if (!(b > a)) b = a + 0.5;
+    ayar.fMin = a; ayar.fMax = b; ayarYaz(); fftGuncelle();
+  };
+  $("fMin").onchange = band; $("fMax").onchange = band;
+  $("btnDondur").onclick = () => {
+    ayar.dondur = !ayar.dondur;
+    $("btnDondur").classList.toggle("aktif", ayar.dondur);
+    $("btnDondur").textContent = ayar.dondur ? "Devam et" : "Dondur";
+    if (!ayar.dondur){ yeniVeri = true; fftGuncelle(); }
+  };
+}
+function pencereEtiketleri(){
+  const fs = fsTahmin();
+  for (const o of $("pencereSec").options) o.textContent = o.value + " örnek ≈ " + (o.value/fs).toFixed(0) + " sn";
+}
+
+// ================= Bluetooth =================
+async function baglan(){
+  if (gidenKar || (hafifMod && ivmeKar)){ try{ cihaz.gatt.disconnect(); }catch(e){} return; }
+  if (!navigator.bluetooth){ uyar("Bu tarayıcı Bluetooth'u desteklemiyor. Android'de Chrome kullanın."); return; }
+  try{
+    $("cihazAdi").textContent = "Cihaz aranıyor…";
+    cihaz = await navigator.bluetooth.requestDevice({filters:[{namePrefix:"BBC micro:bit"}], optionalServices:[UART_SERVIS, IVME_SERVIS]});
+    cihaz.addEventListener("gattserverdisconnected", koptu);
+    $("cihazAdi").textContent = "Bağlanıyor: " + (cihaz.name || "micro:bit");
+    if (demoZamanlayici) demoDurdur();
+    // Android'de bağlantı ilk anda kopabiliyor: 4 kez dene
+    let sonHata = null;
+    for (let deneme = 1; deneme <= 4; deneme++){
+      try{
+        $("cihazAdi").textContent = "Bağlanıyor (" + deneme + "/4): " + (cihaz.name || "micro:bit");
+        const sunucu = await cihaz.gatt.connect();
+        await bekle(600);   // micro:bit servisleri hazırlasın
+        if (!cihaz.gatt.connected) throw new Error("GATT Server is disconnected");
+        await servisleriKur(sunucu);
+        sonHata = null; break;
+      }catch(e){
+        sonHata = e;
+        const kopma = /disconnected|GATT operation failed|Connection|NetworkError/i.test(String(e && e.message || e)) || (e && e.name === "NetworkError");
+        if (!kopma) break;
+        try{ cihaz.gatt.disconnect(); }catch(_){}
+        await bekle(900 * deneme);
+      }
+    }
+    if (sonHata) throw sonHata;
+    $("cihazAdi").textContent = "Bağlı: " + (cihaz.name || "micro:bit") + (hafifMod ? " · hafif mod (adımlar telefonda hesaplanır)" : ivmeKar ? " · ham ivme açık" : "");
+    if (ivmeKar) $("uyari").style.display = "none";
+    durumGuncelle();
+    gonder("DURUM");
+  }catch(e){
+    gelenKar = gidenKar = ivmeKar = null; durumGuncelle();
+    if (e && e.name === "NotFoundError"){ $("cihazAdi").textContent = "Cihaz seçilmedi."; return; }
+    $("cihazAdi").textContent = "Bağlanılamadı.";
+    uyar("Bağlanılamadı (" + (e && e.message ? e.message : e) + "). Kontrol edin: 1) micro:bit ekranında üzgün surat/sayı var mı? 2) Telefonun Bluetooth ayarlarında eşleşmiş 'BBC micro:bit' varsa kaldırın (Unut). 3) MakeCode'da 'No Pairing Required' açık olarak yeniden yükleyin.");
+  }
+}
+const bekle = ms => new Promise(r => setTimeout(r, ms));
+async function servisleriKur(sunucu){
+    // 1) Ham ivme servisi
+    ivmeKar = null;
+    try{
+      const is = await sunucu.getPrimaryService(IVME_SERVIS);
+      try{ const p = await is.getCharacteristic(IVME_PERIYOT); await p.writeValue(new Uint8Array([PERIYOT_MS & 255, PERIYOT_MS >> 8])); }catch(e){ console.warn("periyot yazılamadı", e); }
+      ivmeKar = await is.getCharacteristic(IVME_VERI);
+      ivmeKar.removeEventListener("characteristicvaluechanged", ivmeDinle);
+      ivmeKar.addEventListener("characteristicvaluechanged", ivmeDinle);
+      await ivmeKar.startNotifications();
+    }catch(e){
+      ivmeKar = null;
+      if (!cihaz.gatt.connected) throw e;   // bağlantı koptuysa yeniden denensin
+      uyar("İvme servisi bulunamadı. micro:bit'e yeni main.ts'yi yükleyin (bluetooth.startAccelerometerService satırı olan sürüm).");
+    }
+
+    // 2) UART (adım, profil, komutlar). Yoksa: hafif mod
+    let servis = null;
+    try{ servis = await sunucu.getPrimaryService(UART_SERVIS); }
+    catch(e){ if (!cihaz.gatt.connected) throw e; }
+    if (!servis){
+      if (!ivmeKar) throw new Error("micro:bit'te ne UART ne ivme servisi bulundu; kodu yeniden yükleyin");
+      hafifMod = true; gelenKar = gidenKar = null;
+      return;
+    }
+    hafifMod = false;
+    const karlar = await servis.getCharacteristics();
+    gelenKar = gidenKar = null;
+    for (const k of karlar){
+      if (k.properties.notify || k.properties.indicate) gelenKar = k;
+      else if (k.properties.write || k.properties.writeWithoutResponse) gidenKar = k;
+    }
+    if (!gelenKar || !gidenKar) throw new Error("UART özellikleri bulunamadı");
+    gelenKar.removeEventListener("characteristicvaluechanged", uartDinle);
+    gelenKar.addEventListener("characteristicvaluechanged", uartDinle);
+    tampon = "";
+    await gelenKar.startNotifications();
+}
+function ivmeDinle(e){
+  const v = e.target.value;
+  if (v.byteLength >= 6) ornekEkle(v.getInt16(0, true), v.getInt16(2, true), v.getInt16(4, true), performance.now());
+}
+function uartDinle(e){
+  tampon += new TextDecoder().decode(e.target.value);
+  let i;
+  while ((i = tampon.indexOf("\n")) >= 0){
+    const satir = tampon.slice(0, i).trim(); tampon = tampon.slice(i + 1);
+    if (satir) satirIsle(satir);
+  }
+}
+function koptu(){
+  gelenKar = gidenKar = ivmeKar = null; tampon = "";
+  const hafifti = hafifMod, kayittaydi = kayitta; hafifMod = false; Y.kayit = false;
+  $("cihazAdi").textContent = !kayittaydi ? "Bağlantı kesildi." : hafifti ? "Bağlantı koptu. Kayıt durdu; o ana kadarki veri kaydedildi." : "Bağlantı koptu. Kayıt micro:bit'te devam ediyor olabilir.";
+  if (kayitta){ kayitta = false; oturumKapat(); }
+  durumGuncelle();
+}
+function gonder(metin){
+  if (demoZamanlayici){ demoKomut(metin); return; }
+  if (hafifMod){ yerelKomut(metin); return; }
+  if (!gidenKar) return;
+  const veri = new TextEncoder().encode(metin + "\n");
+  yazmaKuyrugu = yazmaKuyrugu.then(() =>
+    gidenKar.writeValueWithResponse ? gidenKar.writeValueWithResponse(veri) : gidenKar.writeValue(veri)
+  ).catch(e => console.warn("yazma hatası", e));
+}
+
+// ================= Protokol =================
+function satirIsle(s){
+  const p = s.split(",");
+  switch (p[0]){
+    case "S": $("canliAdim").textContent = p[1]; break;
+    case "P": {
+      const w = {oturum:+p[1], t:+p[2], adim:+p[3], toplam:+p[4], kadans:+p[5], duz:+p[6], yog:+p[7], tepe:+p[8], sinif:+p[9]};
+      if (!aktifOturum) oturumAc(w.oturum);
+      if (aktifOturum.mbOturum == null) aktifOturum.mbOturum = w.oturum;
+      aktifOturum.pencereler.push(w);
+      $("canliAdim").textContent = w.toplam;
+      $("canliKadans").textContent = w.kadans;
+      const sn = SINIFLAR[w.sinif] || SINIFLAR[0], el = $("canliSinif");
+      el.textContent = sn.ad; el.style.background = sn.hex;
+      break;
+    }
+    case "D": {
+      const yeni = p[1] === "1";
+      if (yeni && !kayitta){
+        kayitta = true;
+        if (!aktifOturum) oturumAc(null);
+        ham = {x:[], y:[], z:[], n:0, t0:0, t1:0};
+        kayitBas = Date.now();
+        clearInterval(sureZamanlayici);
+        sureZamanlayici = setInterval(() => { $("canliSure").textContent = sureYaz((Date.now() - kayitBas)/1000); }, 500);
+      } else if (!yeni && kayitta){
+        kayitta = false; oturumKapat();
+      }
+      durumGuncelle();
+      break;
+    }
+    case "E":
+      if (p[1] === "FULL") uyar("micro:bit belleği doldu, kayıt durdu. Verileri aldıktan sonra belleği silin.");
+      else if (p[1] === "SILINDI") uyar("micro:bit belleği silindi.", 3000);
+      else if (p[1] === "V1"){
+        uyar("Bu micro:bit V1: kartta bellek kaydı yok, profil ve ham ivme yalnızca bu telefonda saklanır.", 6000);
+        if (!/V1/.test($("cihazAdi").textContent)) $("cihazAdi").textContent += " · micro:bit V1";
+        $("btnSil").disabled = true;
+      }
+      break;
+  }
+}
+function oturumAc(mbOturum){
+  aktifOturum = {id: Date.now().toString(36), mbOturum, kisi: kisiOku(), baslangic: new Date().toISOString(), pencereler: [], demo: !!demoZamanlayici};
+  $("canliAdim").textContent = "0"; $("canliKadans").textContent = "–"; $("canliSure").textContent = "0:00"; $("canliOrnek").textContent = "0";
+}
+async function oturumKapat(){
+  clearInterval(sureZamanlayici); sureZamanlayici = null;
+  const o = aktifOturum, h = ham; aktifOturum = null; ham = null;
+  if (!o) return;
+  o.bitis = new Date().toISOString();
+  o.sureS = Math.round((Date.now() - kayitBas)/1000);
+  if (h && h.n > 10){
+    const fs = (h.n - 1) / Math.max(0.001, (h.t1 - h.t0)/1000);
+    try{
+      await hamKaydet(o.id, {fs, duvar0: h.duvar0, x: Int16Array.from(h.x), y: Int16Array.from(h.y), z: Int16Array.from(h.z)});
+      o.ham = {n: h.n, fs};
+    }catch(e){ uyar("Ham veri kaydedilemedi (" + e + ")."); }
+  }
+  if (!o.pencereler.length && !o.ham) return;
+  oturumKaydet(o);
+  const adim = o.pencereler.length ? o.pencereler.at(-1).toplam : 0;
+  uyar("Oturum kaydedildi: " + adim + " adım" + (o.ham ? ", " + o.ham.n + " ham örnek" : "") + ".", 4000);
+  oturumListesiCiz();
+  sonOturumId = o.id;
+  const ts = tarihSaat(Date.parse(o.baslangic));
+  $("btnGonder").textContent = "Son kaydı gönder (" + ts.slice(8, 10) + "." + ts.slice(5, 7) + " " + ts.slice(11, 16) + ", " + adim + " adım)";
+  $("gonderSatir").style.display = "flex"; $("gonderBilgi").style.display = "none";
+  // Durdur'a az önce dokunulduysa paylaşım menüsünü hemen aç
+  if (navigator.userActivation && navigator.userActivation.isActive) oturumGonder(o.id);
+}
+let sonOturumId = null;
+
+// Kaydı paylaşım menüsüyle gönder (Android: WhatsApp, e-posta, Drive...). Desteklenmezse indir.
+async function oturumGonder(id){
+  const o = oturumlariOku().find(x => x.id === id);
+  if (!o){ uyar("Kayıt bulunamadı.", 3000); return; }
+  const kok = dosyaKoku(o), dosyalar = [];
+  if (o.pencereler.length) dosyalar.push(new File(["\ufeff" + profilCsvMetin([o])], kok + "_profil.csv", {type: "text/csv"}));
+  if (o.ham){
+    try{
+      const h = await hamOku(o.id);
+      if (h) dosyalar.push(new File(["\ufeff" + hamCsvMetin(h, o)], kok + "_ham_fs" + h.fs.toFixed(1) + "Hz.csv", {type: "text/csv"}));
+    }catch(e){}
+  }
+  if (!dosyalar.length){ uyar("Gönderilecek veri yok.", 3000); return; }
+  const pr = profilHesapla(o);
+  const metin = "Yürüyüş kaydı " + tarihSaat(Date.parse(o.baslangic)) + (o.kisi && o.kisi.ad ? " · " + o.kisi.ad : "") +
+    " · " + pr.toplam + " adım · " + sureYaz(pr.sure) + (pr.ortKadans ? " · ort. kadans " + pr.ortKadans + "/dk" : "");
+  const bilgi = $("gonderBilgi");
+  if (navigator.canShare && navigator.canShare({files: dosyalar})){
+    try{
+      await navigator.share({files: dosyalar, title: "Yürüyüş kaydı", text: metin});
+      bilgi.textContent = "Gönderildi: " + dosyalar.map(f => f.name).join(", "); bilgi.style.display = "block";
+      return;
+    }catch(e){
+      if (e.name === "AbortError"){ bilgi.textContent = "Gönderim iptal edildi. Tekrar göndermek için düğmeye dokunun."; bilgi.style.display = "block"; return; }
+      if (e.name === "NotAllowedError"){ bilgi.textContent = "Göndermek için \"Son kaydı gönder\" düğmesine dokunun."; bilgi.style.display = "block"; return; }
+    }
+  }
+  dosyalar.forEach(dosyaIndir);
+  bilgi.textContent = "Bu tarayıcı paylaşımı desteklemiyor; dosyalar indirildi: " + dosyalar.map(f => f.name).join(", "); bilgi.style.display = "block";
+}
+
+// ================= Profil hesabı =================
+function profilHesapla(o){
+  const P = o.pencereler, son_ = P.at(-1) || {t:0, toplam:0};
+  const aktif = P.filter(w => w.sinif > 0);
+  const ort = a => a.length ? a.reduce((x, y) => x + y, 0)/a.length : 0;
+  const sinifSure = [0,0,0,0,0];
+  P.forEach((w, i) => { sinifSure[w.sinif] += w.t - (i ? P[i-1].t : 0); });
+  const mesafe = son_.toplam * adimUzunlugu(o.kisi), kilo = (o.kisi && o.kisi.kilo) || 70;
+  return {
+    sure: son_.t || o.sureS || 0, toplam: son_.toplam,
+    ortKadans: Math.round(ort(aktif.map(w => w.kadans))), maxKadans: Math.max(0, ...P.map(w => w.kadans)),
+    ortDuz: Math.round(ort(aktif.filter(w => w.duz > 0).map(w => w.duz))),
+    mesafe: Math.round(mesafe), kcal: Math.round(mesafe/1000*kilo*0.53), sinifSure
+  };
+}
+
+// ================= Oturumlar sayfası =================
+function oturumListesiCiz(){
+  const l = oturumlariOku(), kap = $("oturumListe");
+  if (!l.length){ kap.innerHTML = '<div class="bos">Henüz kayıt yok.</div>'; return; }
+  kap.innerHTML = l.map(o => {
+    const pr = profilHesapla(o);
+    const tarih = new Date(o.baslangic).toLocaleString("tr-TR", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"});
+    const kisi = o.kisi && o.kisi.ad ? esc(o.kisi.ad) + " • " : "";
+    return `<div class="oturum"><div><b>${pr.toplam} adım</b> · ${sureYaz(pr.sure)}${o.ham ? " · ham ✓" : ""}${o.demo ? " · demo" : ""}<br><small>${kisi}${tarih}</small></div>
+      <button class="btn2" data-ac="${esc(o.id)}">Aç</button></div>`;
+  }).join("");
+  kap.querySelectorAll("[data-ac]").forEach(b => b.onclick = () => detayGoster(b.dataset.ac));
+}
+function detayGoster(id){
+  const o = oturumlariOku().find(x => x.id === id);
+  if (!o) return;
+  const pr = profilHesapla(o), toplamSure = pr.sinifSure.reduce((a, b) => a + b, 0) || 1;
+  const d = $("detay");
+  $("oturumListeKart").style.display = "none"; d.style.display = "block";
+  d.innerHTML = `
+    <button class="geri" id="btnGeri">‹ Oturumlar</button>
+    <div class="kart">
+      <div class="kart-bas"><h2>Yürüyüş profili</h2><span class="ek">${o.kisi && o.kisi.ad ? esc(o.kisi.ad) + " · " : ""}${esc(new Date(o.baslangic).toLocaleString("tr-TR"))}</span></div>
+      <div class="ozet-izgara">
+        <div class="olcu"><b>${pr.toplam}</b><span>toplam adım</span></div>
+        <div class="olcu"><b>${sureYaz(pr.sure)}</b><span>süre</span></div>
+        <div class="olcu"><b>${pr.ortKadans || "–"}</b><span>ort. kadans (micro:bit)</span></div>
+        <div class="olcu"><b>${pr.ortDuz || "–"}</b><span>ort. düzenlilik %</span></div>
+        <div class="olcu"><b>${pr.mesafe} m</b><span>tahmini mesafe</span></div>
+        <div class="olcu"><b>${pr.kcal}</b><span>tahmini kcal</span></div>
+      </div>
+    </div>
+    ${o.ham ? `<div class="kart">
+      <div class="kart-bas"><h2>Ham ivme — tüm kayıt spektrumu</h2><span class="ek">${o.ham.n} örnek · ${o.ham.fs.toFixed(1)} Hz</span></div>
+      <div class="f0"><span class="deger" id="dF0">…</span><span class="birim">Hz</span><span class="ek" id="dF0Ek"></span></div>
+      <div class="kontroller"><select id="dSinyal" class="kucuk-sec" aria-label="Sinyal"><option value="m">|a| büyüklük</option><option value="x">X</option><option value="y">Y</option><option value="z">Z</option></select></div>
+      <canvas id="detaySpektrum" style="margin-top:8px"></canvas>
+    </div>` : ""}
+    <div class="kart">
+      <div class="kart-bas"><h2>Kadans ve tempo (5 sn pencereler)</h2></div>
+      <canvas id="detayGrafik"></canvas>
+      <div class="dagilim">${pr.sinifSure.map((s, i) => s ? `<div style="width:${s/toplamSure*100}%;background:${SINIFLAR[i].hex}"></div>` : "").join("")}</div>
+      <div class="lejant">${pr.sinifSure.map((s, i) => `<span><i style="background:${SINIFLAR[i].hex}"></i>${SINIFLAR[i].ad} %${Math.round(s/toplamSure*100)}</span>`).join("")}</div>
+    </div>
+    <div class="kart">
+      <div class="satir">
+        <button class="btn" id="btnPaylas">Gönder</button>
+        ${o.ham ? '<button class="btn2" id="btnHamCsv">Ham CSV indir</button>' : ""}
+        <button class="btn2" id="btnCsv">Profil CSV indir</button>
+        <button class="btn-kirmizi" id="btnOturumSil">Sil</button>
+      </div>
+      <p class="bilgi">Her satırda telefonun saatiyle <b>tarih_saat</b> sütunu vardır. Ham CSV: tarih_saat, örnek no, zaman (örnek/fs), X, Y, Z ve |a| (mg); fs dosya adında yazar.</p>
+    </div>`;
+  kadansCiz($("detayGrafik"), o.pencereler);
+  $("btnGeri").onclick = detayKapat;
+  const kok = dosyaKoku(o);
+  $("btnPaylas").onclick = () => oturumGonder(o.id);
+  $("btnCsv").onclick = () => indir(profilCsvMetin([o]), kok + "_profil.csv");
+  $("btnOturumSil").onclick = async () => {
+    if (!onayla(d, "Bu oturum silinsin mi?")) return;
+    oturumlariYaz(oturumlariOku().filter(x => x.id !== id));
+    try{ await hamSil(id); }catch(e){}
+    detayKapat();
+  };
+  if (o.ham){
+    let hamVeri = null;
+    const ciz = () => {
+      if (!hamVeri){ $("dF0").textContent = "–"; $("dF0Ek").textContent = "Ham veri bulunamadı"; return; }
+      const sig = hamSinyal(hamVeri, $("dSinyal").value);
+      const s = spektrum(sig, hamVeri.fs, ayar.fMin, ayar.fMax);
+      $("dF0").textContent = s.std < 25 ? "–" : s.f0.toFixed(3);
+      $("dF0Ek").textContent = s.std < 25 ? "Hareket yok" : "T " + (1/s.f0).toFixed(2) + " s · ×60 = " + Math.round(s.f0*60) + "/dk · Δf " + s.cozunurluk.toFixed(3) + " Hz";
+      spektrumCiz($("detaySpektrum"), s, ayar.fMin, ayar.fMax);
+    };
+    hamOku(id).then(v => { hamVeri = v; ciz(); }).catch(() => ciz());
+    $("dSinyal").onchange = ciz;
+    $("btnHamCsv").onclick = () => {
+      if (!hamVeri) return uyar("Ham veri bulunamadı.", 3000);
+      indir(hamCsvMetin(hamVeri, o), kok + "_ham_fs" + hamVeri.fs.toFixed(1) + "Hz.csv");
+    };
+  }
+}
+// Tarayıcı onay penceresi yerine basit iki aşamalı onay
+function onayla(kap, soru){
+  if (kap._onay && Date.now() - kap._onay < 4000){ kap._onay = 0; return true; }
+  kap._onay = Date.now(); uyar(soru + " Onaylamak için tekrar dokunun.", 4000); return false;
+}
+function detayKapat(){ $("detay").style.display = "none"; $("detay").innerHTML = ""; $("oturumListeKart").style.display = "block"; oturumListesiCiz(); }
+function hamSinyal(h, eksen){
+  const n = h.x.length, out = new Float64Array(n);
+  for (let i = 0; i < n; i++) out[i] = eksen === "m" ? Math.sqrt(h.x[i]*h.x[i] + h.y[i]*h.y[i] + h.z[i]*h.z[i]) : h[eksen][i];
+  return out;
+}
+function hamCsvMetin(h, o){
+  const bas = h.duvar0 || Date.parse(o.baslangic);
+  const r = ["tarih_saat,ornek,t_s,x_mg,y_mg,z_mg,buyukluk_mg"];
+  for (let i = 0; i < h.x.length; i++){
+    const x = h.x[i], y = h.y[i], z = h.z[i];
+    r.push(tarihSaat(bas + i*1000/h.fs, true) + "," + i + "," + (i/h.fs).toFixed(4) + "," + x + "," + y + "," + z + "," + Math.sqrt(x*x + y*y + z*z).toFixed(1));
+  }
+  return r.join("\n");
+}
+function profilCsvMetin(oturumlar){
+  const r = ["tarih_saat,oturum_id,kisi,baslangic,sure_s,adim,toplam,kadans_adim_dk,duzenlilik_yuzde,yogunluk_mg,tepe_mg,sinif_kodu,sinif"];
+  oturumlar.forEach(o => { const bas = Date.parse(o.baslangic); o.pencereler.forEach(w => {
+    r.push([tarihSaat(bas + w.t*1000), o.id, '"' + ((o.kisi && o.kisi.ad) || "").replace(/"/g, '""') + '"', tarihSaat(bas), w.t, w.adim, w.toplam, w.kadans, w.duz, w.yog, w.tepe, w.sinif, SINIFLAR[w.sinif].ad].join(","));
+  }); });
+  return r.join("\n");
+}
+
+// ================= Hafif mod: adım algılama telefonda =================
+// micro:bit kodundaki algoritmanın aynısı; zaman, örnek sayısı / ölçülen fs ile ilerler
+const Y = {kayit:false, oturum:0};
+function yerelSifirla(){
+  Object.assign(Y, {filtre:1024, taban:1024, esik:120, tepeOrt:300, tepeAdayi:0, yuk:false,
+    t:0, bas:0, sonAdim:0, toplam:0, pBas:0, pAdim:0, yog:0, say:0, tepeTop:0, aralik:[]});
+}
+yerelSifirla();
+function yerelOrnek(m){
+  Y.t += 1000 / fsTahmin();
+  const t = Y.t;
+  Y.filtre = Y.filtre*0.7 + m*0.3; Y.taban = Y.taban*0.99 + Y.filtre*0.01;
+  const dyn = Y.filtre - Y.taban;
+  if (!Y.kayit) return;
+  Y.yog += Math.abs(dyn); Y.say++;
+  if (dyn > Y.esik){ Y.yuk = true; if (dyn > Y.tepeAdayi) Y.tepeAdayi = dyn; }
+  else if (Y.yuk && dyn < Y.esik*0.3){
+    Y.yuk = false;
+    const ara = t - Y.sonAdim;
+    if (ara >= 250){
+      Y.toplam++; Y.pAdim++; Y.tepeTop += Y.tepeAdayi;
+      if (ara <= 2000) Y.aralik.push(ara);
+      Y.tepeOrt = Y.tepeOrt*0.8 + Y.tepeAdayi*0.2; Y.esik = Math.max(120, Y.tepeOrt*0.4);
+      Y.sonAdim = t;
+      satirIsle("S," + Y.toplam);
+    }
+    Y.tepeAdayi = 0;
+  }
+  if (t - Y.sonAdim > 2000){ Y.tepeOrt = 300; Y.esik = 120; }
+  if (t - Y.pBas >= 5000) yerelPencere(t);
+}
+function yerelPencere(t){
+  const sure = Math.max(1, t - Y.pBas), kad = Math.round(Y.pAdim*60000/sure);
+  let duz = 0;
+  if (Y.aralik.length >= 3){
+    const o = Y.aralik.reduce((a, b) => a + b, 0)/Y.aralik.length;
+    const sd = Math.sqrt(Y.aralik.reduce((a, b) => a + (b - o)*(b - o), 0)/Y.aralik.length);
+    duz = Math.max(0, Math.round(100 - sd/o*100));
+  }
+  const yog = Y.say ? Math.round(Y.yog/Y.say) : 0, tepe = Y.pAdim ? Math.round(Y.tepeTop/Y.pAdim) : 0;
+  const sinif = kad < 10 ? 0 : (kad >= 140 || tepe > 1300) ? 4 : kad >= 115 ? 3 : kad >= 90 ? 2 : 1;
+  satirIsle(`P,${Y.oturum},${Math.round((t - Y.bas)/1000)},${Y.pAdim},${Y.toplam},${kad},${duz},${yog},${tepe},${sinif}`);
+  Object.assign(Y, {pBas: t, pAdim: 0, yog: 0, say: 0, tepeTop: 0, aralik: []});
+}
+function yerelKomut(k){
+  if (k === "BASLA" && !Y.kayit){
+    const f = Y.filtre, tb = Y.taban, t = Y.t;
+    yerelSifirla(); Object.assign(Y, {filtre: f, taban: tb, t, bas: t, pBas: t, sonAdim: t});
+    Y.oturum++; Y.kayit = true; satirIsle("D,1");
+  } else if (k === "DUR" && Y.kayit){
+    if (Y.t - Y.pBas > 1000 || Y.pAdim > 0) yerelPencere(Y.t);
+    Y.kayit = false; satirIsle("D,0");
+  } else if (k === "DURUM") satirIsle("D," + (Y.kayit ? 1 : 0));
+  else if (k === "SIL") uyar("Hafif modda micro:bit'te kayıt yok; veriler yalnızca telefonda.", 4000);
+}
+
+// ================= Demo (micro:bit olmadan) =================
+// Gerçek zamanlı 50 Hz sahte ivme + micro:bit'in göndereceği S/P/D mesajları
+let demo = {oturum:0, kayit:false};
+const dAkis = {sn:0, faz:0, kad:0, saat:0};
+function demoBaslat(){
+  if (gidenKar){ uyar("Önce micro:bit bağlantısını kesin.", 3000); return; }
+  dAkis.saat = performance.now();
+  demoZamanlayici = setInterval(demoUret, 100);
+  $("cihazAdi").textContent = "Demo modu: micro:bit olmadan sahte 50 Hz ivme üretiliyor (adım frekansı zamanla değişir).";
+  durumGuncelle();
+}
+function demoDurdur(){
+  if (demo.kayit) demoKomut("DUR");
+  clearInterval(demoZamanlayici); demoZamanlayici = null;
+  $("cihazAdi").textContent = "micro:bit'i açın, sonra \"Bağlan\"a dokunun.";
+  durumGuncelle();
+}
+function demoHedef(sn){ const f = sn % 120; return f < 8 ? 0 : f < 40 ? 88 : f < 80 ? 108 : f < 105 ? 126 : 150; }
+function demoUret(){
+  const simdi = performance.now();
+  while (dAkis.saat + PERIYOT_MS <= simdi){ dAkis.saat += PERIYOT_MS; demoOrnek(dAkis.saat); }
+}
+function demoOrnek(tms){
+  const dt = PERIYOT_MS/1000;
+  dAkis.sn += dt;
+  dAkis.kad += (demoHedef(dAkis.sn) - dAkis.kad)*0.01;
+  const k = dAkis.kad < 20 ? 0 : dAkis.kad, f = k/60;
+  const once = dAkis.faz; dAkis.faz += f*dt;
+  const A = 180 + k*3, p = 2*Math.PI*dAkis.faz, g = () => (Math.random() - 0.5)*80;
+  const x = (k ? 140*Math.sin(p/2) : 0) + g();
+  const y = -1000 + (k ? A*(Math.sin(p) + 0.45*Math.sin(2*p + 0.6)) : 0) + g();
+  const z = 80 + (k ? 0.35*A*Math.sin(p + 1) : 0) + g();
+  ornekEkle(Math.round(x), Math.round(y), Math.round(z), tms);
+  if (!demo.kayit) return;
+  if (k && Math.floor(dAkis.faz) > Math.floor(once)){
+    demo.toplam++; demo.pAdim++;
+    if (demo.sonAdim && tms - demo.sonAdim < 2000) demo.aralik.push(tms - demo.sonAdim);
+    demo.sonAdim = tms; demo.tepe += A*1.3;
+    satirIsle("S," + demo.toplam);
+  }
+  if (tms - demo.pBas >= 5000) demoPencere(tms);
+}
+function demoPencere(tms){
+  const sure = Math.max(1, tms - demo.pBas), kad = Math.round(demo.pAdim*60000/sure);
+  let duz = 0;
+  if (demo.aralik.length >= 3){
+    const o = demo.aralik.reduce((a, b) => a + b, 0)/demo.aralik.length;
+    const sd = Math.sqrt(demo.aralik.reduce((a, b) => a + (b - o)*(b - o), 0)/demo.aralik.length);
+    duz = Math.max(0, Math.round(100 - sd/o*100));
+  }
+  const tepe = demo.pAdim ? Math.round(demo.tepe/demo.pAdim) : 0, yog = demo.pAdim ? Math.round(tepe*0.3) : 12;
+  const sinif = kad < 10 ? 0 : (kad >= 140 || tepe > 1300) ? 4 : kad >= 115 ? 3 : kad >= 90 ? 2 : 1;
+  satirIsle(`P,${demo.oturum},${Math.round((tms - demo.bas)/1000)},${demo.pAdim},${demo.toplam},${kad},${duz},${yog},${tepe},${sinif}`);
+  Object.assign(demo, {pBas: tms, pAdim: 0, aralik: [], tepe: 0});
+}
+function demoKomut(k){
+  const t = dAkis.saat;
+  if (k === "BASLA" && !demo.kayit){
+    demo = {oturum: demo.oturum + 1, kayit: true, toplam: 0, bas: t, pBas: t, pAdim: 0, aralik: [], sonAdim: 0, tepe: 0};
+    satirIsle("D,1");
+  } else if (k === "DUR" && demo.kayit){
+    if (t - demo.pBas > 1000) demoPencere(t);
+    demo.kayit = false; satirIsle("D,0");
+  } else if (k === "DURUM") satirIsle("D," + (demo.kayit ? 1 : 0));
+}
+
+// ================= Olaylar =================
+$("btnBaglan").onclick = baglan;
+$("btnDemo").onclick = () => demoZamanlayici ? demoDurdur() : demoBaslat();
+$("btnBasla").onclick = () => { kisiYaz(); gonder("BASLA"); };
+$("btnDur").onclick = () => gonder("DUR");
+$("btnGonder").onclick = () => { if (sonOturumId) oturumGonder(sonOturumId); };
+$("btnSil").onclick = () => { if (onayla($("btnSil"), "micro:bit'teki tüm kayıtlar silinsin mi? (Telefondakiler kalır)")) gonder("SIL"); };
+$("btnTumCsv").onclick = () => { const l = oturumlariOku(); if (!l.length) return uyar("İndirilecek kayıt yok.", 2500); indir(profilCsvMetin(l), "yuruyus_tum_profiller.csv"); };
+$("btnTumSil").onclick = async () => {
+  if (!onayla($("btnTumSil"), "Telefondaki tüm oturumlar ve ham veriler silinsin mi?")) return;
+  oturumlariYaz([]); try{ await hamTumSil(); }catch(e){} oturumListesiCiz(); uyar("Silindi.", 2000);
+};
+["kAd","kBoy","kKilo"].forEach(i => $(i).addEventListener("change", kisiYaz));
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("aktif", x === b));
+  document.querySelectorAll(".sayfa").forEach(s => s.classList.toggle("aktif", s.id === "sayfa-" + b.dataset.sayfa));
+  if (b.dataset.sayfa === "oturumlar") detayKapat();
+  if (b.dataset.sayfa === "canli"){ yeniVeri = true; zamanCiz(); spektrumCiz($("spektrum"), sonSpektrum, ayar.fMin, ayar.fMax); }
+});
+window.addEventListener("resize", () => { zamanCiz(); spektrumCiz($("spektrum"), sonSpektrum, ayar.fMin, ayar.fMax); });
+
+// ================= Başlangıç =================
+(function(){
+  const k = kisiOku();
+  if (k.ad) $("kAd").value = k.ad;
+  if (k.boy) $("kBoy").value = k.boy;
+  if (k.kilo) $("kKilo").value = k.kilo;
+  kontrolleriKur();
+  zamanCiz(); spektrumCiz($("spektrum"), null);
+  oturumListesiCiz(); durumGuncelle();
+  setInterval(fftGuncelle, 500);
+  setInterval(pencereEtiketleri, 5000);
+  requestAnimationFrame(dongu);
+  if (!navigator.bluetooth) $("cihazAdi").textContent = "Bu tarayıcıda Bluetooth yok. Android'de Chrome kullanın. Demo ile deneyebilirsiniz.";
+})();
+</script>
+</body>
+</html>
